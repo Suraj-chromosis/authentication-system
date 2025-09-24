@@ -96,6 +96,13 @@ public function store(Request $request)
         return redirect()->route('products.index')->with('success', 'Product updated successfully!');
     }
 
+    public function edit(Product $product)
+{
+    $product->load('images'); // Load images relation
+    return view('products.update', compact('product'));
+}
+
+
 
     // Delete product
     public function destroy(Product $product)

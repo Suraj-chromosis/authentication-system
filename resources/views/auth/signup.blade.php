@@ -415,6 +415,15 @@
         display: none;
     }
 
+    .toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #6a7581;
+}
+
 
 
 </style>
@@ -482,36 +491,28 @@
                             </div>
 
                             <!-- Password Field -->
-                            <div class="compact-field" style="position: relative;">
-                                <label class="flex flex-col">
-                                    <p class="compact-label">Password </p>
-                                    <input
-                                        name="password"
-                                        type="password"
-                                        placeholder="Enter a strong password"
-                                        class="form-input compact-input"
-                                        minlength="8"
-                                        maxlength="128"
-                                        required
-                                        autocomplete="new-password"
-                                        id="password"
-                                    />
-                                    <i class="fa-solid fa-eye toggle-password"
-                                    data-target="password"
-                                    style="position: absolute; right: 15px; top:55%; cursor: pointer; color: #6a7581;"></i>
+                            <div class="compact-field">
+                            <label class="compact-label">Password</label>
 
-                                </label>
-
-
-                                    <p id="password-error" class="error-text">@error('password') {{ $message }}@enderror</p>
-
-
+                            <div style="position: relative;">
+                                <input
+                                    name="password"
+                                    type="password"
+                                    placeholder="Enter a strong password"
+                                    class="form-input compact-input"
+                                    id="password"
+                                />
+                                <i class="fa-solid fa-eye toggle-password" data-target="password" tabindex="-1"></i>
                             </div>
 
+                            <p id="password-error" class="error-text">@error('password') {{ $message }}@enderror</p>
+                        </div>
+
                             <!-- Confirm Password Field -->
-                            <div class="compact-field" style="position: relative;" id="confirm-password-field">
-                                <label class="flex flex-col">
-                                    <p class="compact-label">Confirm Password </p>
+                            <div class="compact-field">
+                                <label class="compact-label">Confirm Password</label>
+
+                                <div style="position: relative;">
                                     <input
                                         name="password_confirmation"
                                         type="password"
@@ -521,18 +522,13 @@
                                         autocomplete="new-password"
                                         id="confirm-password"
                                     />
-                                    <i class="fa-solid fa-eye toggle-password"
-                                    data-target="confirm-password"
-                                    style="position: absolute; right: 15px; top: 58%; cursor: pointer; color: #6a7581;"></i>
-                                </label>
+                                    <i class="fa-solid fa-eye toggle-password" data-target="confirm-password" tabindex="0"></i>
+                                </div>
 
-
-                                    <p class="error-text"  id="confirm-password-error">
-                                       @error('password_confirmation')  {{ $message }}@enderror
-                                    </p>
-
+                                <p class="error-text" id="confirm-password-error">
+                                    @error('password_confirmation') {{ $message }}@enderror
+                                </p>
                             </div>
-
                             <!-- Terms Checkbox -->
                             <div class="compact-field">
                                 <div class="checkbox-container">
@@ -615,7 +611,7 @@
 @endsection
 
 @push('scripts')
-<script>
+    <script>
     // Regex rules
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{6,}$/;
@@ -635,65 +631,71 @@
     // EMAIL VALIDATION
     // ===============================
     function validateEmail() {
-    if (emailField.value.trim() === "") {
-        emailError.textContent = "Email is required.";
-        document.getElementById("email-error").style.display = "block";
-        return false;
-    } else if (!emailRegex.test(emailField.value)) {
-        emailError.textContent = "Please enter a valid email address.";
-        document.getElementById("email-error").style.display = "block";
-        return false;
-    } else {
-        document.getElementById("email-error").style.display = "none";
-        return true;
+        if (emailField.value.trim() === "") {
+            emailError.textContent = "Email is required.";
+            document.getElementById("email-error").style.display = "block";
+            return false;
+        } else if (!emailRegex.test(emailField.value)) {
+            emailError.textContent = "Please enter a valid email address.";
+            document.getElementById("email-error").style.display = "block";
+            return false;
+        } else {
+            document.getElementById("email-error").style.display = "none";
+            return true;
+        }
     }
-}
-
-    emailField.addEventListener("blur", validateEmail);
-    emailField.addEventListener("input", validateEmail);
 
     // ===============================
     // PASSWORD VALIDATION
     // ===============================
     function validatePassword() {
-    if (passwordField.value.trim() === "") {
-        passwordError.textContent = "Password is required.";
-        passwordError.style.display = "block";
-        return false;
-    } else if (!passwordRegex.test(passwordField.value)) {
-        passwordError.textContent =
-            "Password must have 1 uppercase, 1 lowercase, 1 number, 1 symbol, and be at least 6 characters.";
-        passwordError.style.display = "block";
-        return false;
-    } else {
-        passwordError.style.display = "none";
-        return true;
+        if (passwordField.value.trim() === "") {
+            passwordError.textContent = "Password is required.";
+            passwordError.style.display = "block";
+            return false;
+        } else if (!passwordRegex.test(passwordField.value)) {
+            passwordError.textContent =
+                "Password must have 1 uppercase, 1 lowercase, 1 number, 1 symbol, and be at least 6 characters.";
+            passwordError.style.display = "block";
+            return false;
+        } else {
+            passwordError.style.display = "none";
+            return true;
+        }
     }
-}
-
-    passwordField.addEventListener("blur", validatePassword);
-    passwordField.addEventListener("input", validatePassword);
 
     // ===============================
     // CONFIRM PASSWORD VALIDATION
     // ===============================
     function validateConfirmPassword() {
-    if (confirmPasswordField.value.trim() === "") {
-        confirmPasswordError.textContent = "Confirm password is required.";
-        confirmPasswordError.style.display = "block";
-        return false;
-    } else if (confirmPasswordField.value !== passwordField.value) {
-        confirmPasswordError.textContent = "Passwords do not match.";
-        confirmPasswordError.style.display = "block";
-        return false;
-    } else {
-        confirmPasswordError.style.display = "none";
-        return true;
+        if (confirmPasswordField.value.trim() === "") {
+            confirmPasswordError.textContent = "Confirm password is required.";
+            confirmPasswordError.style.display = "block";
+            return false;
+        } else if (confirmPasswordField.value !== passwordField.value) {
+            confirmPasswordError.textContent = "Passwords do not match.";
+            confirmPasswordError.style.display = "block";
+            return false;
+        } else {
+            confirmPasswordError.style.display = "none";
+            return true;
+        }
     }
+
+    // ===============================
+    // SAFE BLUR VALIDATION
+    // ===============================
+   function safeBlurValidation(input, validator) {
+    input.addEventListener("blur", () => {
+        validator();
+    });
+
+    input.addEventListener("input", validator);
 }
 
-    confirmPasswordField.addEventListener("blur", validateConfirmPassword);
-    confirmPasswordField.addEventListener("input", validateConfirmPassword);
+    safeBlurValidation(emailField, validateEmail);
+    safeBlurValidation(passwordField, validatePassword);
+    safeBlurValidation(confirmPasswordField, validateConfirmPassword);
 
     // ===============================
     // FINAL FORM VALIDATION
@@ -794,6 +796,7 @@
     // PASSWORD TOGGLE 👁️
     // ===============================
     document.querySelectorAll(".toggle-password").forEach((icon) => {
+        // icon.setAttribute("tabindex", "0"); // Make toggle icons focusable
         icon.addEventListener("click", function () {
             const targetId = this.getAttribute("data-target");
             const input = document.getElementById(targetId);

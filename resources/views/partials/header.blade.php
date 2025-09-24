@@ -15,8 +15,8 @@
 
                 <!-- Links for authenticated users -->
                 @auth
-                    <a href="{{ route('create') }}" class="px-3 py-2 rounded hover:bg-gray-700">Create</a>
-                    <a href="{{ route('display') }}" class="px-3 py-2 rounded hover:bg-gray-700">Display</a>
+                    <a href="{{ route('products.create') }}" class="px-3 py-2 rounded hover:bg-gray-700">Create</a>
+                    <a href="{{ route('products.index') }}" class="px-3 py-2 rounded hover:bg-gray-700">Display</a>
 
                     <!-- Logout -->
                     <form method="POST" action="{{ route('logout') }}" class="inline">
@@ -47,8 +47,8 @@
         @endguest
 
         @auth
-            <a href="{{ route('create') }}" class="block px-3 py-2 rounded hover:bg-gray-700">Create</a>
-            <a href="{{ route('display') }}" class="block px-3 py-2 rounded hover:bg-gray-700">Display</a>
+            <a href="{{ route('products.create') }}" class="block px-3 py-2 rounded hover:bg-gray-700">Create</a>
+            <a href="{{ route('products.index') }}" class="block px-3 py-2 rounded hover:bg-gray-700">Display</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="w-full text-left px-3 py-2 rounded hover:bg-gray-700">

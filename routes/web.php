@@ -34,8 +34,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // Dashboard (protected route)
-// Dashboard (protected route)
-Route::prefix('admin')->middleware(['auth', 'prevent-back-history'])->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
@@ -45,6 +44,8 @@ Route::prefix('admin')->middleware(['auth', 'prevent-back-history'])->group(func
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::delete('/products/{product}/images/{image}', [ProductController::class, 'deleteImage'])->name('products.deleteImage');
+    Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+
 
 });
 
