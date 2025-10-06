@@ -450,15 +450,14 @@
                     </div>
 
                     <!-- Error Messages -->
-                    @if ($errors->any())
-                    <div class="error-message" id="error-message" style="display: none;">
-                        <div style="font-size: 1rem; margin-bottom: 1rem;">❌</div>
-                        <p id="error-text">@foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach</p>
-                    </div>
-                @endif
-                    <!-- Signup Form -->
+                    @if (session('error'))
+                        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                            <strong class="font-bold">Error!</strong>
+                            <span class="block sm:inline">{{ session('error') }}</span>
+                        </div>
+                    @endif
+
+            <!-- Signup Form -->
                     <div id="signup-form-container">
                         <form method="POST" action="" class="form-container" novalidate id="signup-form">
                             @csrf
@@ -466,7 +465,7 @@
                             <!-- Email Field -->
                             <div class="compact-field">
                                 <label class="flex flex-col">
-                                    <p class="compact-label">Email Address </p>
+                                    <p class="compact-label">Email Address <span class="text-red-500">*</span></p>
                                     <input
                                         name="email"
                                         type="email"
@@ -492,7 +491,7 @@
 
                             <!-- Password Field -->
                             <div class="compact-field">
-                            <label class="compact-label">Password</label>
+                            <label class="compact-label">Password <span class="text-red-500">*</span> </label>
 
                             <div style="position: relative;">
                                 <input
@@ -510,7 +509,7 @@
 
                             <!-- Confirm Password Field -->
                             <div class="compact-field">
-                                <label class="compact-label">Confirm Password</label>
+                                <label class="compact-label">Confirm Password <span class="text-red-500">*</span></label>
 
                                 <div style="position: relative;">
                                     <input
