@@ -207,7 +207,7 @@
         transition: background-color 0.15s ease-in-out;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         border: none;
-        margin-top: 1rem;
+        margin-top: 2rem;
     }
 
     .submit-button:hover:not(:disabled) {
@@ -291,10 +291,10 @@
 
                 <!-- Success Message -->
                 @if(session('success'))
-                <div class="success-message">
-                    <div style="font-size: 1rem; margin-bottom: 1rem;">✅</div>
-                    <p>{{ session('success') }}</p>
-                </div>
+                    <div class="success-message" id="successMessage">
+                        <div style="font-size: 1rem; margin-bottom: 1rem;">✅</div>
+                        <p>{{ session('success') }}</p>
+                    </div>
                 @endif
 
                 <!-- Error Messages -->
@@ -331,11 +331,12 @@
                             placeholder="Enter your email address"
                             class="form-input"
                             value="{{ old('email') }}"
-                            required
+                            {{-- required --}}
                             autocomplete="email"
                         />
 
                         <p id="email-error" class="error-text"> @error('email'){{ $message }}@enderror</p>
+
                     </div>
 
                     <!-- Password Field -->
@@ -348,7 +349,7 @@
                                 type="password"
                                 placeholder="Enter your password"
                                 class="form-input"
-                                required
+                                {{-- required --}}
                                 autocomplete="current-password"
                             />
                             <i class="fa-solid fa-eye toggle-password" data-target="password"></i>
@@ -358,7 +359,7 @@
                     </div>
 
                     <!-- Remember Me Checkbox -->
-                    <div class="checkbox-field">
+                    {{-- <div class="checkbox-field">
                         <div class="checkbox-container">
                             <input
                                 name="remember"
@@ -368,7 +369,7 @@
                             />
                             <label for="remember" class="checkbox-label">Remember me</label>
                         </div>
-                    </div>
+                    </div> --}}
 
                     <!-- Submit Button -->
                     <button type="submit" class="submit-button">
@@ -388,27 +389,64 @@
 @push('scripts')
 <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}"></script>
 <script>
-document.querySelector('form').addEventListener('submit', function(event) {
-    event.preventDefault();
-    grecaptcha.ready(function() {
-        grecaptcha.execute("{{ config('services.recaptcha.site_key') }}", {action: 'login'}).then(function(token) {
-            let input = document.createElement("input");
-            input.type = "hidden";
-            input.name = "g-recaptcha-response";
-            input.value = token;
-            event.target.appendChild(input);
-            event.target.submit();
-        });
-    });
+document.addEventListener("DOMContentLoaded", function() {
+    const successMessage = document.getElementById('successMessage');
+    if (successMessage) {
+        setTimeout(() => {
+            successMessage.style.transition = 'opacity 0.5s ease';
+            successMessage.style.opacity = '0';
+            setTimeout(() => successMessage.remove(), 500);
+        }, 10000); // 10 seconds
+    }
 });
 
 document.addEventListener("DOMContentLoaded", function() {
+    // Select elements
+    const form = document.querySelector('form');
     const emailInput = document.querySelector('input[name="email"]');
     const passwordInput = document.querySelector('input[name="password"]');
     const emailError = document.getElementById('email-error');
     const passwordError = document.getElementById('password-error');
 
-    // Email blur validation
+
+    // -------------------------------
+    // Function: Validate Form Fields
+    // -------------------------------
+    function validateForm() {
+        let valid = true;
+
+        // Validate Email
+        const email = emailInput.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (email === '') {
+            emailError.textContent = 'Email is required.';
+            emailError.style.display = 'block';
+            valid = false;
+        } else if (!emailRegex.test(email)) {
+            emailError.textContent = 'Please enter a valid email address.';
+            emailError.style.display = 'block';
+            valid = false;
+        } else {
+            emailError.style.display = 'none';
+        }
+
+        // Validate Password
+        const password = passwordInput.value.trim();
+        if (password === '') {
+            passwordError.textContent = 'Password is required.';
+            passwordError.style.display = 'block';
+            valid = false;
+        } else {
+            passwordError.style.display = 'none';
+        }
+
+        return valid;
+    }
+
+    // -------------------------------
+    // Blur Event Validation
+    // -------------------------------
     emailInput.addEventListener('blur', function() {
         const email = this.value.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -424,12 +462,6 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-    // Hide error on input
-    emailInput.addEventListener('input', () => {
-        emailError.style.display = 'none';
-    });
-
-    // Password blur validation
     passwordInput.addEventListener('blur', function() {
         if (this.value.trim() === '') {
             passwordError.textContent = 'Password is required.';
@@ -439,12 +471,19 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-    // Hide error on input
-    passwordInput.addEventListener('input', () => {
-        passwordError.style.display = 'none';
+    // -------------------------------
+    // Hide Error When Typing
+    // -------------------------------
+    [emailInput, passwordInput].forEach(input => {
+        input.addEventListener('input', () => {
+            const errorElement = input.name === 'email' ? emailError : passwordError;
+            errorElement.style.display = 'none';
+        });
     });
 
-    // Password toggle logic
+    // -------------------------------
+    // Toggle Password Visibility
+    // -------------------------------
     document.querySelectorAll('.toggle-password').forEach(icon => {
         icon.addEventListener('click', function () {
             const targetId = this.getAttribute('data-target');
@@ -452,11 +491,37 @@ document.addEventListener("DOMContentLoaded", function() {
             const isPassword = input.getAttribute('type') === 'password';
 
             input.setAttribute('type', isPassword ? 'text' : 'password');
-
             this.classList.toggle('fa-eye');
             this.classList.toggle('fa-eye-slash');
         });
     });
+
+    // -------------------------------
+    // Form Submit Handling + reCAPTCHA
+    // -------------------------------
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        // 1️⃣ Validate fields before proceeding
+        if (!validateForm()) {
+            return; // stop submission if invalid
+        }
+
+        // 2️⃣ Execute Google reCAPTCHA v3
+        grecaptcha.ready(function() {
+            grecaptcha.execute("{{ config('services.recaptcha.site_key') }}", {action: 'login'}).then(function(token) {
+                let input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "g-recaptcha-response";
+                input.value = token;
+                form.appendChild(input);
+
+                // 3️⃣ Submit the form once everything is valid
+                form.submit();
+            });
+        });
+    });
 });
 </script>
+
 @endpush

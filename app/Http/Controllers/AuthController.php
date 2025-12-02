@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 
 class AuthController extends Controller
@@ -32,7 +33,15 @@ class AuthController extends Controller
     {
         // Validate the request
        $validator = Validator::make($request->all(), [
-            'email' => 'required|email|unique:users,email|max:255',
+            'email' => [
+            'required',
+            'email',
+            'max:255',
+            // MODIFIED: Use the Rule class to ignore users where email_verified_at is NULL
+            Rule::unique('users', 'email')->where(function ($query) {
+                return $query->whereNotNull('email_verified_at');
+            }),
+        ],
             'password' => 'required|min:8|max:128|confirmed', // 'confirmed' checks password_confirmation
             'password_confirmation' => 'required', // explicitly require confirm password
             'terms_agreed' => 'required|accepted',
@@ -58,38 +67,63 @@ class AuthController extends Controller
         }
 
         try {
+    // 1. Check if an unverified user already exists with this email
+    $user = \App\Models\User::where('email', $request->email)
+                             ->whereNull('email_verified_at')
+                             ->first();
 
-            // Create user (but keep email_verified_at as null)
-            $user = User::create([
+    if ($user) {
+        // SCENARIO 1: Existing UNVERIFIED user found (from the modified validation)
+
+        // Update their password and timestamp fields (e.g., updated_at)
+        $user->update([
+            'password' => \Illuminate\Support\Facades\Hash::make($request->password),
+            // Do not update email_verified_at, keep it null
+        ]);
+
+        $message = 'Welcome back! We updated your password. Please check your email for a new verification code.';
+
+        } else {
+            // SCENARIO 2: No existing UNVERIFIED user found (create a new one)
+
+            $user = \App\Models\User::create([
                 'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'email_verified_at' => null, // Will be set after OTP verification
+                'password' => \Illuminate\Support\Facades\Hash::make($request->password),
+                'email_verified_at' => null,
             ]);
 
-            // Generate and send OTP
-            $this->generateAndSendOtp($user);
+            $message = 'Account created! Please check your email for the verification code.';
+        }
 
-            // Store user email in session for OTP verification
-            session(['verification_email' => $user->email]);
+        // Generate and send OTP (applies to both updated and newly created user)
+        $this->generateAndSendOtp($user);
 
-            return redirect()->route('otp.form', ['email' => base64_encode($user->email)])
-                ->with('success', 'Account created! Please check your email for the verification code.');
+        // Store user email in session for OTP verification
+        session(['verification_email' => $user->email]);
+
+        return redirect()->route('otp.form', ['email' => base64_encode($user->email)])
+            ->with('success', $message);
 
         } catch (\Exception $e) {
+            // Make sure to include \Log::error or similar for real apps!
             return back()
                 ->withInput($request->except(['password', 'password_confirmation']))
-                ->with('error', 'Something went wrong. Please try again.');
+                ->with('error', 'Something went wrong during signup. Please try again.');
         }
     }
 
-        public function checkEmail(Request $request)
+    // Check email exist
+    public function checkEmail(Request $request)
         {
-            $exists = \App\Models\User::where('email', $request->email)->exists();
+            $exists = \App\Models\User::where('email', $request->email)
+                                    ->whereNotNull('email_verified_at')
+                                    ->exists();
 
             return response()->json([
                 'exists' => $exists
             ]);
         }
+
     /**
      * Show OTP verification form
      */
